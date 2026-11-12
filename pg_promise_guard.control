@@ -1,9 +1,10 @@
 # pg_promise_guard extension
 comment = 'Find the guarantees your schema claims to give and silently stopped giving'
-default_version = '0.2.9'
+default_version = '0.2.10'
 relocatable = false
 schema = promise_guard
 # Since 0.2.0, watch() records each scan as a living assertion, so the result
 # carries the date it was taken. The scan itself still keeps no state: reading
 # the catalog is this extension's job, remembering that you read it is not.
-requires = 'pg_living_assertions'
+# pg_living_assertions is not required (0.2.10): only watch() uses it, and says
+# so when it is missing. Install it (0.5.6 or later) to use watch().

@@ -7,7 +7,7 @@ Finds the guarantees your schema **claims** to give and silently stopped giving.
 ```sql
 CREATE EXTENSION pg_promise_guard;
 
-SELECT * FROM promise_breaks;
+SELECT kind, object, relation, severity FROM promise_guard.promise_breaks;
 ```
 ```
          kind         |         object          |    relation     | severity
@@ -17,6 +17,9 @@ SELECT * FROM promise_breaks;
  unenforced_rls       | app.tenant_data         | app.tenant_data | breach
  not_valid_constraint | app.amount_positive     | app.invoices    | gap
 ```
+
+The view has two more columns, `detail` and `evidence`. Everything lives in the schema
+`promise_guard`, so name it, or add it to your `search_path`.
 
 ## The failure it exists for
 
@@ -60,16 +63,20 @@ deliberate intermediate state gets silenced — and takes the real breaches with
 it.
 
 ```sql
-SELECT promises_kept();            -- whole database
-SELECT promises_kept('app');       -- one schema
-SELECT * FROM check_promises('app');
+SELECT promise_guard.promises_kept();            -- whole database
+SELECT promise_guard.promises_kept('app');       -- one schema
+SELECT * FROM promise_guard.check_promises('app');
 ```
 
 ## Cost
 
-Reads the system catalogs only. No user data, no locks, no dependencies, no
-shared library; it needs pg_living_assertions only for `watch()`. Safe to run on a busy production
-database and cheap enough to run every minute.
+Reads the system catalogs only. No user data, no locks, no shared library, and
+no required extension: pg_living_assertions is needed only for `watch()`. Safe to
+run on a busy production database. Measured with `bench/scan_cost.sh` on a catalog
+of 1,000 tables (5,390 `pg_class` rows, 3,004 constraints, 5,000 triggers, 3,155
+indexes): about 10 ms per `promises_kept()` or `check_promises()` call
+(`bench/results.md` has the machine and the method), so running it every minute
+costs little. Time it on your own catalog with the same script.
 
 It reads the catalog it means to read. Since 0.2.7 every function searches
 `pg_catalog` first: until 0.2.6 the extension's own schema came first, and in an
@@ -101,31 +108,46 @@ Declared here rather than hidden in the version number:
 - Objects that belong to an extension are skipped: an extension's own design
   decisions are not your database's mistakes. If you want to audit those too,
   query the catalogs directly.
-- Tested on PostgreSQL **18.6 and 19beta2**, both green against the same
-  expected output — so nothing here depends on 19. The catalog columns it reads
-  (`pg_index.indisvalid`, `pg_constraint.convalidated`, `pg_trigger.tgenabled`,
-  `pg_class.relforcerowsecurity`) have existed since 9.5 or earlier, which is
-  why `META.json` claims 13, but versions below 18 are **untested** and that is
-  stated here rather than implied by the version number.
 
 ## Tested on
 
-Measured on 2026-09-16, not assumed: `make installcheck` was run against each
-of these releases, every one in a container of the official image for that
-version (19beta2 is a local build).
+0.2.10 was measured on 2026-11-12, not assumed, on local builds of PostgreSQL
+11.22, 12.22, 13.23, 14.24, 15.19, 16.15, 17.11, 18.6 and 19rc1: `make installcheck`
+and `ci/upgrade_check.sh` from every earlier release (0.1.0 to 0.2.9) on each, and
+`make check-suites` (`check-pgtemp`, `check-from-010`, `check-audit`) on 18 and 19.
+All green. `watch()` was also run with pg_living_assertions 0.5.6, the oldest version
+it accepts. The CI in `.github/workflows` runs installcheck and the upgrade check on
+11 to 19.
 
 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 |
 |:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|
-| ✗  | ✓  | ✓  | ✓  | ✓  | ✓  | ✓  | ✓  | ✓  | ✓  |
+| –  | ✓  | ✓  | ✓  | ✓  | ✓  | ✓  | ✓  | ✓  | ✓  |
 
-PostgreSQL 10 is out because pg_living_assertions, which this extension needs,
-requires 11.
+PostgreSQL 10 is not tested and not claimed (`META.json` says 11).
+
+## Install
+
+```sh
+pgxn install pg_promise_guard
+```
+
+or from source, `make install` (`PG_CONFIG=/path/to/pg_config` for another
+PostgreSQL). Then, in the database to watch:
+
+```sql
+CREATE EXTENSION pg_promise_guard;
+```
+
+For `watch()`, install pg_living_assertions 0.5.6 or later (0.5.10 recommended):
+`pgxn install pg_living_assertions`, then `CREATE EXTENSION pg_living_assertions;`.
+Without it, everything else works and `watch()` says what it needs.
 
 ## Tests
 
 ```sh
 make install
-make installcheck
+make installcheck     # needs pg_living_assertions installed (for its watch() part)
+make check-suites     # PostgreSQL 18+: a throwaway cluster on port 5495, stopped afterwards
 ```
 
 The suite does not check that the extension reads the catalog — it **breaks
@@ -152,7 +174,8 @@ SELECT * FROM living_assertions.status;      -- verdict AND how old it is
 This extension still keeps **no state of its own** -- reading the catalog is its
 job, remembering that you read it is not. That belongs to
 [`pg_living_assertions`](https://pgxn.org/dist/pg_living_assertions/), which
-0.2.0 requires. Only `breach` decides the verdict, for the same reason
+0.2.0 to 0.2.9 required and 0.2.10 uses only in `watch()`. Only `breach` decides
+the verdict, for the same reason
 `promises_kept()` ignores gaps: a check that is red on purpose gets silenced,
 and takes the real ones with it.
 

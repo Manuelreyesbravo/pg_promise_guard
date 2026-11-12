@@ -4,6 +4,23 @@ Versions are released on [PGXN](https://pgxn.org/dist/pg_promise_guard/). Each
 upgrade script (`pg_promise_guard--OLD--NEW.sql`) documents, in its own header,
 exactly what changed and why; that is the authoritative per-version record.
 
+## 0.2.10 -- 2026-11-12
+
+* **pg_living_assertions is optional, the way the code uses it.** Only `watch()` records
+  anything there; `check_promises()`, `promises_kept()` and `promise_breaks` read the catalog.
+  Until 0.2.9 the control file required it, so `CREATE EXTENSION` failed without it, while the
+  README said it was needed "only for `watch()`". Now `CREATE EXTENSION pg_promise_guard` works
+  alone, and `watch()` without pg_living_assertions raises `watch() needs pg_living_assertions`
+  with a hint. An existing installation keeps the dependency it was created with. `META.json`
+  recommends pg_living_assertions 0.5.6 or later (it said requires 0.1.0), the one minimum used
+  across the family, and names the maintainer in full.
+* README: the quickstart works as written (the view and functions are schema-qualified; it
+  showed four of the view's six columns without saying so), the contradiction between "tested
+  only on 18 and 19" and the 11-19 table is gone, Tested on is restated for 0.2.10, and "cheap
+  enough to run every minute" is backed by `bench/scan_cost.sh` (`bench/results.md`).
+* Test harness: `ci/upgrade_check.sh` uses a private `mktemp -d`; `make check-suites` runs
+  against its own cluster even with `PGHOST` set.
+
 ## 0.2.9 -- 2026-10-09
 
 No behavior change; names inside function bodies are English (a local variable of `watch()`).

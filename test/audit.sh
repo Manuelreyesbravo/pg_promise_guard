@@ -58,7 +58,8 @@ check() {
 findings() { q -c "select kind || '|' || severity from promise_guard.check_promises('$1') order by 1"; }
 
 $PSQL -X -d postgres -qc "create database $DB" -c "create role $TENANT login" -c "create role $OWNER nologin" -c "grant create on database $DB to $TENANT"
-q -q -c "create extension pg_promise_guard cascade" >/dev/null
+# pg_living_assertions is optional since 0.2.10; the watch() findings below need it.
+q -q -c "create extension pg_promise_guard" -c "create extension pg_living_assertions" >/dev/null
 
 echo "PG-02: adding a table to an extension does not hide it"
 qt -q -c "create schema tn" -c "create table tn.secrets (tenant text, d text)" -c "alter table tn.secrets enable row level security" >/dev/null

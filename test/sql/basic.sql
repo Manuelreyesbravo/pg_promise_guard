@@ -11,9 +11,12 @@
 -- every edit of the SQL, and the test would break on cosmetic changes.
 \set SHOW_CONTEXT never
 
--- CASCADE because since 0.2.0 watch() relies on pg_living_assertions: reading the
--- catalog is still this extension's job, REMEMBERING that it was read is not.
-CREATE EXTENSION pg_promise_guard CASCADE;
+-- No CASCADE: since 0.2.10 pg_living_assertions is optional. Only watch() relies on it
+-- (reading the catalog is this extension's job, REMEMBERING that it was read is not), and
+-- everything up to the watch() section below runs without it.
+CREATE EXTENSION pg_promise_guard;
+SELECT count(*) AS living_assertions_installed
+  FROM pg_extension WHERE extname = 'pg_living_assertions';
 
 -- The extension installs into its own schema (see the .control), so without
 -- this every call below resolves to nothing and the suite would pass while
@@ -118,6 +121,11 @@ WHERE kind = 'disabled_trigger';
 -- The third is the one that matters: without state, "clean" and "nobody looked" give the
 -- SAME empty result, and an empty result reads as a clean bill of health.
 -- ===========================================================================
+
+-- Without pg_living_assertions, watch() says what it needs (0.2.10) instead of failing on a
+-- schema that does not exist.
+SELECT promise_guard.watch('pgd2');
+CREATE EXTENSION pg_living_assertions;
 
 -- QUESTION 3, in the direction nobody tests: before anything is registered, the
 -- answer is not "clean", it is "nothing is watching".

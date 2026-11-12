@@ -43,7 +43,8 @@ trap '$PSQL -X -d postgres -qc "drop database if exists $DB" -c "drop role if ex
 $PSQL -X -d postgres -qc "create database $DB" -c "create role $OTHER login"
 
 $PSQL -X -d "$DB" -q -v ON_ERROR_STOP=1 -v other="$OTHER" >/dev/null <<'SQL'
-CREATE EXTENSION pg_promise_guard CASCADE;
+CREATE EXTENSION pg_promise_guard;
+CREATE EXTENSION pg_living_assertions;   -- optional since 0.2.10; watch() needs it
 CREATE SCHEMA app;
 CREATE TABLE app.orders (id int);
 CREATE FUNCTION app.audit() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RETURN NEW; END $$;
