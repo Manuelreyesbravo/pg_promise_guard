@@ -4,6 +4,10 @@ Versions are released on [PGXN](https://pgxn.org/dist/pg_promise_guard/). Each
 upgrade script (`pg_promise_guard--OLD--NEW.sql`) documents, in its own header,
 exactly what changed and why; that is the authoritative per-version record.
 
+## 0.2.11 -- 2026-11-25
+
+Documentation only; no object changes (`ALTER EXTENSION pg_promise_guard UPDATE` moves the version and nothing else). Tested on is restated for PostgreSQL 19.0 (released 2026-11-19) and the current minor releases, from the CI run of 2026-11-23.
+
 ## 0.2.10 -- 2026-11-12
 
 * **pg_living_assertions is optional, the way the code uses it.** Only `watch()` records
