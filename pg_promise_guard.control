@@ -1,6 +1,6 @@
 # pg_promise_guard extension
 comment = 'Find the guarantees contained within your schema that are not enforced'
-default_version = '0.2.11'
+default_version = '0.2.12'
 relocatable = false
 schema = promise_guard
 # Since 0.2.0, watch() records each scan as a living assertion, so the result

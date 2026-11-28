@@ -110,6 +110,24 @@ SELECT count(*) AS disabled_triggers FROM check_promises('pgd')
 WHERE kind = 'disabled_trigger';
 
 -- ===========================================================================
+-- 0.2.12 -- invalid states that read as something they are not
+-- ===========================================================================
+CREATE SCHEMA pgd3;
+
+-- A UNIQUE index created ON ONLY a partitioned table, one partition still without its index:
+-- that partition takes duplicates, so it is a breach, not "new rows are checked".
+CREATE TABLE pgd3.orders (id int, region text) PARTITION BY LIST (region);
+CREATE TABLE pgd3.orders_north PARTITION OF pgd3.orders FOR VALUES IN ('north');
+CREATE TABLE pgd3.orders_south PARTITION OF pgd3.orders FOR VALUES IN ('south');
+CREATE UNIQUE INDEX orders_uk ON ONLY pgd3.orders (id, region);
+CREATE UNIQUE INDEX orders_north_uk ON pgd3.orders_north (id, region);
+ALTER INDEX pgd3.orders_uk ATTACH PARTITION pgd3.orders_north_uk;
+INSERT INTO pgd3.orders VALUES (1, 'south'), (1, 'south');
+SELECT count(*) AS duplicates_in_the_partition_without_index
+  FROM pgd3.orders WHERE id = 1 AND region = 'south';
+SELECT kind, severity, detail FROM check_promises('pgd3') WHERE relation = 'pgd3.orders';
+
+-- ===========================================================================
 -- 0.2.0 -- THE SCANNER'S MEMORY
 --
 -- Everything above answers "what is broken NOW". The three questions a
