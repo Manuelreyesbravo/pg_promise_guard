@@ -1,7 +1,7 @@
 {
    "name": "pg_promise_guard",
    "abstract": "Find the guarantees contained within your schema that are not enforced",
-   "description": "pg_promise_guard reports the guarantees your catalog advertises but does not enforce \u2014 invalid unique indexes, NOT VALID constraints, triggers left disabled after a bulk load, RLS enabled but not forced \u2014 telling a live breach apart from a deliberate mid-migration gap. Reads only the system catalogs: no user data, no locks on your tables, no shared library.",
+   "description": "pg_promise_guard reports the guarantees your catalog advertises but does not enforce, or enforces only for new rows \u2014 invalid unique indexes, NOT VALID constraints, triggers left disabled after a bulk load, RLS enabled but not forced \u2014 telling a live breach apart from a deliberate mid-migration gap. Reads only the system catalogs: no user data, no locks on your tables, no shared library.",
    "version": "0.2.11",
    "maintainer": [
       "Manuel Reyes Bravo <manuelreyesbravo@gmail.com>"
