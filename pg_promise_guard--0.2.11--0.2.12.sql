@@ -13,8 +13,8 @@
 --     valid UNIQUE index of the same table has the same definition, it is a gap now.
 --   * The disabled recheck trigger of a DEFERRABLE UNIQUE read as a disabled foreign-key
 --     trigger. It is disabled_constraint_trigger now, and names its constraint.
---   * The comment \dx shows is set here too. CREATE EXTENSION takes it from the control file,
---     an update does not, so an installation from 0.2.11 or earlier kept saying "silently
+--   * The comment \dx shows is set here too. CREATE EXTENSION takes it from the control file
+--     and an update does not, so an installation from 0.2.11 or earlier kept saying "silently
 --     stopped giving". This replaces a comment set by hand as well.
 
 \echo Use "ALTER EXTENSION pg_promise_guard UPDATE TO '0.2.12'" to load this file. \quit

@@ -1,5 +1,5 @@
--- The comment \dx shows comes from the control file at CREATE EXTENSION and from
--- the update scripts after that. An installation of 0.2.11 or earlier has the
+-- The comment \dx shows comes from the control file at CREATE EXTENSION and, from
+-- 0.2.12 on, from the update script as well. An installation of 0.2.11 or earlier has the
 -- comment 0.2.11 shipped with; set it by hand here, then update.
 CREATE EXTENSION pg_promise_guard VERSION '0.2.11';
 COMMENT ON EXTENSION pg_promise_guard IS
