@@ -104,9 +104,9 @@ Declared here rather than hidden in the version number:
 - It does not check whether a valid index is corrupt — that is `amcheck`.
 - It does not look at permissions, `search_path` shadowing, or default
   privileges, all of which can also break assumptions people call "guarantees".
-- Objects that belong to an extension are skipped: an extension's own design
-  decisions are not your database's mistakes. If you want to audit those too,
-  query the catalogs directly.
+- Objects of an extension owned by a superuser are skipped: that extension's
+  design is not your database's mistake. An extension a tenant owns is checked.
+  To audit the skipped ones too, query the catalogs directly.
 
 ## Tested on
 
