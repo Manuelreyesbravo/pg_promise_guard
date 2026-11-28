@@ -16,10 +16,8 @@ DATA         = pg_promise_guard--0.1.0.sql \
                pg_promise_guard--0.2.11--0.2.12.sql
 PG_CONFIG   ?= pg_config
 
-# One installcheck and no dependencies: the extension reads only the system
-# catalogs, so the test runs on any PostgreSQL. It is the lesson of
-# pg_recall_guard applied from day one -- an installcheck that fails because of
-# something the user does not have trains the user to ignore it.
+# One installcheck. Everything in it reads only the system catalogs except its
+# last section, which tests watch() and so needs pg_living_assertions installed.
 REGRESS      = basic
 REGRESS_OPTS = --inputdir=test --outputdir=test
 
