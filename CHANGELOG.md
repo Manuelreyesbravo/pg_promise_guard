@@ -16,6 +16,9 @@ exactly what changed and why; that is the authoritative per-version record.
   constraint is `disabled_constraint_trigger` and names its constraint. It read as
   a disabled foreign-key trigger.
 * `make check-suites` runs from the release zip: `check-from-010` no longer needs git.
+* `ALTER EXTENSION pg_promise_guard UPDATE` sets the comment `\dx` shows, so an
+  installation from 0.2.11 or earlier stops saying "silently stopped giving". A
+  comment set by hand on the extension is replaced too.
 * README: `\d` marks an invalid index; the scan takes no locks on your tables;
   which extensions are skipped; where the first example's output comes from.
 

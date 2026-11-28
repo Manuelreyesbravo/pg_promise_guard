@@ -18,7 +18,7 @@ PG_CONFIG   ?= pg_config
 
 # One installcheck. Everything in it reads only the system catalogs except its
 # last section, which tests watch() and so needs pg_living_assertions installed.
-REGRESS      = basic
+REGRESS      = basic comment
 REGRESS_OPTS = --inputdir=test --outputdir=test
 
 # Can a temporary table of the session that evaluates hide a broken promise? It
