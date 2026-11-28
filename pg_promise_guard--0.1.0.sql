@@ -9,8 +9,8 @@
 -- CONCURRENTLY, it fails on pre-existing duplicates, and it LEAVES THE INDEX
 -- BEHIND -- marked unique, marked invalid. From that moment the catalog says
 -- "UNIQUE" and nothing is enforced. Duplicates keep going in without an error,
--- without a log line, forever. The statement was loud once, in a deploy log
--- nobody reads twice, and the state it leaves reports nothing.
+-- without a log line, until the index is dropped or rebuilt. The failed
+-- statement raised an error once; the state it leaves raises none.
 --
 -- Same shape for a NOT VALID constraint (holds for new rows, not for the rows
 -- already there) and for a trigger somebody disabled for a bulk load and never

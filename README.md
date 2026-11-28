@@ -32,9 +32,9 @@ marked invalid. From that moment `\d` lists it as `UNIQUE` with `INVALID` at the
 end of the line, your ORM and your application assume unique, and **nothing is
 enforced**. Duplicates keep going in. No error, no log line, no alert.
 
-The statement was loud once, in a deploy log nobody reads twice, and the state
-it leaves reports nothing. That asymmetry is the whole point: the error will not
-come back, so the state needs a periodic check rather than one more alert.
+The failed statement raised an error once. The state it leaves raises none.
+That asymmetry is the whole point: an alert on the error fires once, and the
+state needs a periodic check.
 
 Same shape, different clothes:
 
