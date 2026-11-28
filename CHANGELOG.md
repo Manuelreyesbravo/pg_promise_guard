@@ -6,10 +6,10 @@ exactly what changed and why; that is the authoritative per-version record.
 
 ## 0.2.12 -- RELEASE-DATE
 
-**`promises_kept()` can answer differently from 0.2.11 in two of the cases below.** It
-returns `false` for an invalid UNIQUE index of a partitioned table (0.2.11 returned
-`true`), and `true` for an invalid UNIQUE index whose key a valid one enforces (0.2.11
-returned `false`). The disabled recheck trigger was a breach already; only its `kind`
+**`promises_kept()` can answer differently from 0.2.11 in two of the cases below.** An
+invalid UNIQUE index of a partitioned table now makes it return `false`, where 0.2.11
+returned `true`; an invalid UNIQUE index whose key a valid one enforces no longer does, so
+it returns `true` if nothing else is a breach. The disabled recheck trigger was a breach already; only its `kind`
 changes, which matters to whoever filters on `kind`.
 
 * An invalid UNIQUE index of a partitioned table, created `ON ONLY` and still
