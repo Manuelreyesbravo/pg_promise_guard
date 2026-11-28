@@ -7,8 +7,9 @@
 # the CURRENT control file, so they all land in promise_guard. Found upgrading a real database
 # that began at 0.1.0: the 0.2.3 -> 0.2.4 script named promise_guard and failed there.
 #
-# This file reproduces the origin: 0.1.0 installed in public with ITS OWN control file (taken
-# from git), then the current control file, then ALTER EXTENSION ... UPDATE.
+# This file reproduces the origin: 0.1.0 installed in public with ITS OWN control file
+# (test/pg_promise_guard-0.1.0.control), then the current control file, then
+# ALTER EXTENSION ... UPDATE.
 #
 #   PG_CONFIG=/path/to/pg_config test/cluster.sh init
 #   PG_CONFIG=/path/to/pg_config test/cluster.sh start
@@ -55,7 +56,7 @@ check() {
 
 # 0.1.0 with the control file it shipped with: no schema, so it goes to public.
 rm -f "$CONTROL"
-git -C "$ROOT" show b650233^:pg_promise_guard.control > "$CONTROL"
+cp "$ROOT/test/pg_promise_guard-0.1.0.control" "$CONTROL"
 $PSQL -X -d "$DB" -q -v ON_ERROR_STOP=1 -c "create extension pg_promise_guard version '0.1.0' schema public"
 check "0.1.0 installed in public, as it was" "public" \
     "$($PSQL -X -d "$DB" -tAc "select extnamespace::regnamespace from pg_extension where extname = 'pg_promise_guard'")"

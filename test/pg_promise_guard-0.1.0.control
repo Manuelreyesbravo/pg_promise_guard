@@ -1,0 +1,4 @@
+# The control file of 0.1.0, as far as test/from_010.sh needs it: no schema,
+# so CREATE EXTENSION puts it wherever the caller says.
+default_version = '0.1.0'
+relocatable = false
