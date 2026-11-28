@@ -4,7 +4,13 @@ Versions are released on [PGXN](https://pgxn.org/dist/pg_promise_guard/). Each
 upgrade script (`pg_promise_guard--OLD--NEW.sql`) documents, in its own header,
 exactly what changed and why; that is the authoritative per-version record.
 
-## Unreleased
+## 0.2.12 -- RELEASE-DATE
+
+**`promises_kept()` can answer differently from 0.2.11 in two of the cases below.** It
+returns `false` for an invalid UNIQUE index of a partitioned table (0.2.11 returned
+`true`), and `true` for an invalid UNIQUE index whose key a valid one enforces (0.2.11
+returned `false`). The disabled recheck trigger was a breach already; only its `kind`
+changes, which matters to whoever filters on `kind`.
 
 * An invalid UNIQUE index of a partitioned table, created `ON ONLY` and still
   missing a partition's index, is a breach: that partition takes duplicates. It
