@@ -92,7 +92,12 @@ disabled triggers and RLS that is not forced: NOT ENFORCED constraints
 a table without row level security, a disabled rule and a disabled event trigger.
 A trigger that fires only in replica mode, a NOT VALID domain constraint, a UNIQUE
 index that is invalid but ready (new rows are checked), an index being built right
-now, and RLS not forced on a table whose owner cannot log in are gaps. Objects of an
+now, and RLS not forced on a table whose owner cannot log in are gaps. Since 0.2.12
+an invalid UNIQUE index of a partitioned table is a breach (a partition whose index
+is not attached takes duplicates), an invalid UNIQUE index whose key a valid one
+enforces -- what a failed `REINDEX CONCURRENTLY` leaves -- is a gap, and the
+disabled recheck trigger of a `DEFERRABLE` constraint is a breach of its own kind.
+Objects of an
 extension owned by a superuser are skipped; an extension a tenant owns is not. It
 runs under READ COMMITTED only, and a schema that does not exist is an error, not a
 clean bill of health. What it cannot see: `session_replication_role = replica` set by
