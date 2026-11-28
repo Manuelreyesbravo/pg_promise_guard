@@ -204,6 +204,23 @@ SELECT kind, severity, detail FROM check_promises('pgd3') WHERE relation = 'pgd3
  invalid_duplicate_unique_index | gap      | UNIQUE index is INVALID, and the valid index pgd3.items_uk enforces the same key
 (1 row)
 
+-- The recheck trigger of a DEFERRABLE UNIQUE, disabled: duplicates are committed. The
+-- object is not shown: the name of an internal trigger carries an OID.
+CREATE TABLE pgd3.seats (seat int UNIQUE DEFERRABLE INITIALLY DEFERRED);
+ALTER TABLE pgd3.seats DISABLE TRIGGER ALL;
+INSERT INTO pgd3.seats VALUES (7), (7);
+SELECT count(*) AS seats_taken_twice FROM pgd3.seats WHERE seat = 7;
+ seats_taken_twice 
+-------------------
+                 2
+(1 row)
+
+SELECT kind, severity, detail FROM check_promises('pgd3') WHERE relation = 'pgd3.seats';
+            kind             | severity |                                                                  detail                                                                  
+-----------------------------+----------+------------------------------------------------------------------------------------------------------------------------------------------
+ disabled_constraint_trigger | breach   | trigger of constraint seats_seat_key is DISABLED: its deferred recheck does not run, and rows that break the constraint can be committed
+(1 row)
+
 -- ===========================================================================
 -- 0.2.0 -- THE SCANNER'S MEMORY
 --

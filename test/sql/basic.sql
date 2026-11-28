@@ -139,6 +139,14 @@ CREATE UNIQUE INDEX CONCURRENTLY items_uk_ccnew ON pgd3.items (pgd3.code_of(n));
 INSERT INTO pgd3.items VALUES (1);
 SELECT kind, severity, detail FROM check_promises('pgd3') WHERE relation = 'pgd3.items';
 
+-- The recheck trigger of a DEFERRABLE UNIQUE, disabled: duplicates are committed. The
+-- object is not shown: the name of an internal trigger carries an OID.
+CREATE TABLE pgd3.seats (seat int UNIQUE DEFERRABLE INITIALLY DEFERRED);
+ALTER TABLE pgd3.seats DISABLE TRIGGER ALL;
+INSERT INTO pgd3.seats VALUES (7), (7);
+SELECT count(*) AS seats_taken_twice FROM pgd3.seats WHERE seat = 7;
+SELECT kind, severity, detail FROM check_promises('pgd3') WHERE relation = 'pgd3.seats';
+
 -- ===========================================================================
 -- 0.2.0 -- THE SCANNER'S MEMORY
 --

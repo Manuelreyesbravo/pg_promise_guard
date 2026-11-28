@@ -3,7 +3,7 @@
 
 -- pg_promise_guard 0.2.11 -> 0.2.12
 --
--- Two findings that said something false, each measured on 0.2.11 first:
+-- Three findings that said something false, each measured on 0.2.11 first:
 --
 --   * The UNIQUE index of a partitioned table, created ON ONLY, is invalid and ready until
 --     every partition's index is attached. It read as a gap, "new rows are checked", while a
@@ -11,6 +11,8 @@
 --   * A failed REINDEX CONCURRENTLY leaves <index>_ccnew invalid. It read as a breach,
 --     "duplicates can be inserted", while the original index still refused them. When a
 --     valid UNIQUE index of the same table has the same definition, it is a gap now.
+--   * The disabled recheck trigger of a DEFERRABLE UNIQUE read as a disabled foreign-key
+--     trigger. It is disabled_constraint_trigger now, and names its constraint.
 
 \echo Use "ALTER EXTENSION pg_promise_guard UPDATE TO '0.2.12'" to load this file. \quit
 
@@ -161,23 +163,30 @@ BEGIN
     -- Triggers that do not fire in a normal session. A user trigger DISABLED is a breach; a
     -- foreign-key trigger disabled (DISABLE TRIGGER ALL) is a breach too -- orphans get in (0.2.8);
     -- one that fires only in replica mode is a gap: it can be a replication choice (0.2.8).
+    -- A disabled internal trigger of another constraint -- the recheck of a DEFERRABLE UNIQUE,
+    -- PRIMARY KEY or EXCLUDE -- is a breach too, under its own name (0.2.12).
     SELECT CASE WHEN tg.tgenabled = 'R' THEN 'replica_only_trigger'
-                WHEN tg.tgisinternal THEN 'disabled_fk_trigger'
+                WHEN tg.tgisinternal AND tc.contype = 'f' THEN 'disabled_fk_trigger'
+                WHEN tg.tgisinternal THEN 'disabled_constraint_trigger'
                 ELSE 'disabled_trigger' END,
            format('%I.%I', t.nspname, tg.tgname),
            format('%I.%I', t.nspname, t.relname),
            CASE WHEN tg.tgenabled = 'R'
                 THEN 'trigger fires only when session_replication_role = replica: in every normal '
                      'session it does not run'
-                WHEN tg.tgisinternal
+                WHEN tg.tgisinternal AND tc.contype = 'f'
                 THEN 'foreign-key trigger is DISABLED: the constraint is not checked, and rows that '
                      'break it can be inserted'
+                WHEN tg.tgisinternal
+                THEN format('trigger of constraint %I is DISABLED: its deferred recheck does not run, '
+                            'and rows that break the constraint can be committed', tc.conname)
                 ELSE 'trigger is DISABLED: it does not run, and nothing reports that the work it used '
                      'to do is no longer happening' END,
            CASE WHEN tg.tgenabled = 'R' THEN 'gap' ELSE 'breach' END,
            'pg_trigger.tgenabled = ' || quote_literal(tg.tgenabled::text)
       FROM pg_trigger tg
       JOIN rels t ON t.oid = tg.tgrelid
+      LEFT JOIN pg_constraint tc ON tc.oid = tg.tgconstraint
      WHERE (tg.tgenabled = 'D' AND (NOT tg.tgisinternal OR tg.tgconstraint <> 0))
         OR (tg.tgenabled = 'R' AND NOT tg.tgisinternal)
 
