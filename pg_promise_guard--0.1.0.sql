@@ -3,14 +3,14 @@
 
 -- pg_promise_guard 0.1.0
 --
--- Finds the guarantees your schema claims to give and silently stopped giving.
+-- Finds the guarantees contained within your schema that are not enforced.
 --
 -- The failure this exists for: a migration runs CREATE UNIQUE INDEX
 -- CONCURRENTLY, it fails on pre-existing duplicates, and it LEAVES THE INDEX
 -- BEHIND -- marked unique, marked invalid. From that moment the catalog says
 -- "UNIQUE" and nothing is enforced. Duplicates keep going in without an error,
--- without a log line, forever. The failure was loud exactly once, in a deploy
--- log nobody reads twice; the broken state after it is completely silent.
+-- without a log line, forever. The statement was loud once, in a deploy log
+-- nobody reads twice, and the state it leaves reports nothing.
 --
 -- Same shape for a NOT VALID constraint (holds for new rows, not for the rows
 -- already there) and for a trigger somebody disabled for a bulk load and never

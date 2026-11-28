@@ -1,5 +1,5 @@
 # pg_promise_guard extension
-comment = 'Find the guarantees your schema claims to give and silently stopped giving'
+comment = 'Find the guarantees contained within your schema that are not enforced'
 default_version = '0.2.11'
 relocatable = false
 schema = promise_guard

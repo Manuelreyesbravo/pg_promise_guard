@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Manuelreyesbravo/pg_promise_guard/actions/workflows/ci.yml/badge.svg)](https://github.com/Manuelreyesbravo/pg_promise_guard/actions/workflows/ci.yml)
 
-Finds the guarantees your schema **claims** to give and silently stopped giving.
+Finds the guarantees contained within your schema that are not enforced.
 
 ```sql
 CREATE EXTENSION pg_promise_guard;
@@ -29,10 +29,9 @@ marked invalid. From that moment `\d` says `UNIQUE`, your ORM says unique, your
 application logic assumes unique, and **nothing is enforced**. Duplicates keep
 going in. No error, no log line, no alert.
 
-The failure was loud exactly once, in a deploy log nobody reads twice. The broken
-state it leaves behind is silent forever. That asymmetry is the whole point: a
-loud, one-off event is precisely what needs a periodic sentinel rather than one
-more alert.
+The statement was loud once, in a deploy log nobody reads twice, and the state
+it leaves reports nothing. That asymmetry is the whole point: the error will not
+come back, so the state needs a periodic check rather than one more alert.
 
 Same shape, different clothes:
 

@@ -20,9 +20,9 @@ CHANGELOG unless you prefer otherwise.
 
 ## What counts
 
-This extension scans your schema for guarantees it declares but has silently
-stopped enforcing, and reports them. The report this project most wants is a way
-to make it miss a guarantee that has in fact stopped being enforced, or a way
+This extension scans your schema for guarantees it declares but does not
+enforce, and reports them. The report this project most wants is a way to make
+it miss a guarantee that is in fact not enforced, or a way
 for a role to read, store or alter what it should not be able to.
 
 ## Supported versions
