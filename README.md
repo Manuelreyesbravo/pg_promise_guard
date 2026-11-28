@@ -25,9 +25,9 @@ The view has two more columns, `detail` and `evidence`. Everything lives in the 
 
 A migration runs `CREATE UNIQUE INDEX CONCURRENTLY`. It fails on duplicates that
 were already in the table — and it **leaves the index behind**, marked unique,
-marked invalid. From that moment `\d` says `UNIQUE`, your ORM says unique, your
-application logic assumes unique, and **nothing is enforced**. Duplicates keep
-going in. No error, no log line, no alert.
+marked invalid. From that moment `\d` lists it as `UNIQUE` with `INVALID` at the
+end of the line, your ORM and your application assume unique, and **nothing is
+enforced**. Duplicates keep going in. No error, no log line, no alert.
 
 The statement was loud once, in a deploy log nobody reads twice, and the state
 it leaves reports nothing. That asymmetry is the whole point: the error will not
@@ -37,7 +37,7 @@ Same shape, different clothes:
 
 | what the schema says | what is actually happening |
 |---|---|
-| `UNIQUE` index | invalid — duplicates go in |
+| `UNIQUE` index | invalid and not ready — duplicates go in |
 | `CHECK` / `FOREIGN KEY` constraint | `NOT VALID` — the rows already there were never checked |
 | audit trigger | `DISABLED` for a bulk load, never re-enabled |
 | row level security | `ENABLED` but not `FORCED` — the table owner bypasses every policy |
