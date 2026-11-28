@@ -4,6 +4,21 @@ Versions are released on [PGXN](https://pgxn.org/dist/pg_promise_guard/). Each
 upgrade script (`pg_promise_guard--OLD--NEW.sql`) documents, in its own header,
 exactly what changed and why; that is the authoritative per-version record.
 
+## Unreleased
+
+* An invalid UNIQUE index of a partitioned table, created `ON ONLY` and still
+  missing a partition's index, is a breach: that partition takes duplicates. It
+  read as a gap that said "new rows are checked".
+* An invalid UNIQUE index whose key a valid UNIQUE index of the same table
+  enforces, as a failed `REINDEX CONCURRENTLY` leaves `<index>_ccnew`, is a gap.
+  It read as a breach that said duplicates can be inserted.
+* The disabled recheck trigger of a `DEFERRABLE` UNIQUE, PRIMARY KEY or EXCLUDE
+  constraint is `disabled_constraint_trigger` and names its constraint. It read as
+  a disabled foreign-key trigger.
+* `make check-suites` runs from the release zip: `check-from-010` no longer needs git.
+* README: `\d` marks an invalid index; the scan takes no locks on your tables;
+  which extensions are skipped; where the first example's output comes from.
+
 ## 0.2.11 -- 2026-11-25
 
 Documentation only; no object changes (`ALTER EXTENSION pg_promise_guard UPDATE` moves the version and nothing else). Tested on is restated for PostgreSQL 19.0 (released 2026-11-19) and the current minor releases, from the CI run of 2026-11-23.
