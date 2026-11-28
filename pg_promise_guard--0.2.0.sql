@@ -19,6 +19,13 @@
 -- None of this is corruption, so amcheck will not see it: amcheck verifies that
 -- a VALID index is structurally sound. These indexes are structurally fine and
 -- simply not in effect.
+--
+-- Every installation starts here and runs the upgrade scripts after it, so a
+-- function does what its last definition says: check_promises() in
+-- 0.2.11--0.2.12, watch() in 0.2.9--0.2.10. Comments below describe 0.2.0;
+-- since 0.2.8 a replica-only trigger and a ready invalid index of a plain table
+-- are reported as gaps, and only objects of an extension a superuser owns are
+-- skipped.
 
 \echo Use "CREATE EXTENSION pg_promise_guard" to load this file. \quit
 
