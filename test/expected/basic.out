@@ -185,6 +185,25 @@ SELECT kind, severity, detail FROM check_promises('pgd3') WHERE relation = 'pgd3
  invalid_partitioned_unique_index | breach   | UNIQUE index of a partitioned table is INVALID: a partition whose index is not attached yet is not checked, and duplicates can be inserted there
 (1 row)
 
+-- What a failed REINDEX CONCURRENTLY leaves: an invalid copy of an index that still works.
+-- Made here with CREATE INDEX CONCURRENTLY, which leaves the same catalog state on 11.
+CREATE FUNCTION pgd3.code_of(int) RETURNS int LANGUAGE sql IMMUTABLE AS 'select $1';
+CREATE TABLE pgd3.items (n int);
+INSERT INTO pgd3.items SELECT g FROM generate_series(1, 5) g;
+CREATE UNIQUE INDEX items_uk ON pgd3.items (pgd3.code_of(n));
+CREATE OR REPLACE FUNCTION pgd3.code_of(int) RETURNS int LANGUAGE plpgsql IMMUTABLE
+  AS 'begin if $1 = 3 then raise exception ''no code for 3''; end if; return $1; end';
+CREATE UNIQUE INDEX CONCURRENTLY items_uk_ccnew ON pgd3.items (pgd3.code_of(n));
+ERROR:  no code for 3
+INSERT INTO pgd3.items VALUES (1);
+ERROR:  duplicate key value violates unique constraint "items_uk"
+DETAIL:  Key (pgd3.code_of(n))=(1) already exists.
+SELECT kind, severity, detail FROM check_promises('pgd3') WHERE relation = 'pgd3.items';
+              kind              | severity |                                      detail                                      
+--------------------------------+----------+----------------------------------------------------------------------------------
+ invalid_duplicate_unique_index | gap      | UNIQUE index is INVALID, and the valid index pgd3.items_uk enforces the same key
+(1 row)
+
 -- ===========================================================================
 -- 0.2.0 -- THE SCANNER'S MEMORY
 --

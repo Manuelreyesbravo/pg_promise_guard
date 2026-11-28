@@ -3,11 +3,14 @@
 
 -- pg_promise_guard 0.2.11 -> 0.2.12
 --
--- An invalid index that said something false, measured on 0.2.11 first:
+-- Two findings that said something false, each measured on 0.2.11 first:
 --
 --   * The UNIQUE index of a partitioned table, created ON ONLY, is invalid and ready until
 --     every partition's index is attached. It read as a gap, "new rows are checked", while a
 --     partition without its index took duplicates. It is a breach now.
+--   * A failed REINDEX CONCURRENTLY leaves <index>_ccnew invalid. It read as a breach,
+--     "duplicates can be inserted", while the original index still refused them. When a
+--     valid UNIQUE index of the same table has the same definition, it is a gap now.
 
 \echo Use "ALTER EXTENSION pg_promise_guard UPDATE TO '0.2.12'" to load this file. \quit
 
@@ -61,8 +64,12 @@ BEGIN
     -- built right now is a GAP (0.2.8); a dead plain index is a GAP.
     -- The index of a partitioned table holds no rows: a partition whose index is not attached
     -- yet is not checked at all, ready or not, so a UNIQUE one is a BREACH (0.2.12).
+    -- An invalid UNIQUE index whose key a valid one of the same table enforces -- what a failed
+    -- REINDEX CONCURRENTLY leaves behind -- is a GAP (0.2.12).
     SELECT CASE WHEN i.indexrelid = ANY (building) THEN 'index_being_built'
                 WHEN i.indisunique AND ic.relkind = 'I' THEN 'invalid_partitioned_unique_index'
+                WHEN i.indisunique AND same_key.indexrelid IS NOT NULL
+                THEN 'invalid_duplicate_unique_index'
                 WHEN i.indisunique AND i.indisready THEN 'unique_index_not_valid'
                 WHEN i.indisunique THEN 'invalid_unique_index'
                 ELSE 'invalid_index' END,
@@ -76,6 +83,9 @@ BEGIN
                 WHEN ic.relkind = 'I'
                 THEN 'index of a partitioned table is INVALID: not every partition has its index '
                      'attached, and the planner does not use it'
+                WHEN i.indisunique AND same_key.indexrelid IS NOT NULL
+                THEN format('UNIQUE index is INVALID, and the valid index %s enforces the same key',
+                            same_key.indexrelid::regclass)
                 WHEN i.indisunique AND i.indisready
                 THEN 'UNIQUE index is INVALID but ready: new rows are checked for uniqueness, the rows '
                      'that existed when it was built were never checked, and the planner does not use it'
@@ -84,12 +94,20 @@ BEGIN
                 ELSE 'index is INVALID: the planner ignores it, writes still maintain it' END,
            CASE WHEN i.indexrelid = ANY (building) THEN 'gap'
                 WHEN i.indisunique AND ic.relkind = 'I' THEN 'breach'
-                WHEN i.indisunique AND NOT i.indisready THEN 'breach'
+                WHEN i.indisunique AND same_key.indexrelid IS NULL AND NOT i.indisready THEN 'breach'
                 ELSE 'gap' END,
            'pg_index.indisvalid = false' || CASE WHEN NOT i.indisready THEN ', indisready = false' ELSE '' END
       FROM pg_index i
       JOIN pg_class ic ON ic.oid = i.indexrelid
       JOIN rels t ON t.oid = i.indrelid
+      -- Same key: the definition after ON (table, method, columns, INCLUDE, WHERE) is the same.
+      LEFT JOIN LATERAL (
+           SELECT v.indexrelid FROM pg_index v
+            WHERE v.indrelid = i.indrelid AND v.indexrelid <> i.indexrelid
+              AND v.indisunique AND v.indisvalid AND v.indisready
+              AND substring(pg_get_indexdef(v.indexrelid) FROM ' ON .*$')
+                  = substring(pg_get_indexdef(i.indexrelid) FROM ' ON .*$')
+            LIMIT 1) same_key ON true
      WHERE NOT i.indisvalid
 
     UNION ALL

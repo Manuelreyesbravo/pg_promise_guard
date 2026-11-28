@@ -127,6 +127,18 @@ SELECT count(*) AS duplicates_in_the_partition_without_index
   FROM pgd3.orders WHERE id = 1 AND region = 'south';
 SELECT kind, severity, detail FROM check_promises('pgd3') WHERE relation = 'pgd3.orders';
 
+-- What a failed REINDEX CONCURRENTLY leaves: an invalid copy of an index that still works.
+-- Made here with CREATE INDEX CONCURRENTLY, which leaves the same catalog state on 11.
+CREATE FUNCTION pgd3.code_of(int) RETURNS int LANGUAGE sql IMMUTABLE AS 'select $1';
+CREATE TABLE pgd3.items (n int);
+INSERT INTO pgd3.items SELECT g FROM generate_series(1, 5) g;
+CREATE UNIQUE INDEX items_uk ON pgd3.items (pgd3.code_of(n));
+CREATE OR REPLACE FUNCTION pgd3.code_of(int) RETURNS int LANGUAGE plpgsql IMMUTABLE
+  AS 'begin if $1 = 3 then raise exception ''no code for 3''; end if; return $1; end';
+CREATE UNIQUE INDEX CONCURRENTLY items_uk_ccnew ON pgd3.items (pgd3.code_of(n));
+INSERT INTO pgd3.items VALUES (1);
+SELECT kind, severity, detail FROM check_promises('pgd3') WHERE relation = 'pgd3.items';
+
 -- ===========================================================================
 -- 0.2.0 -- THE SCANNER'S MEMORY
 --
