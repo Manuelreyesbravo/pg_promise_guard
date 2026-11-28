@@ -9,6 +9,9 @@ CREATE EXTENSION pg_promise_guard;
 
 SELECT kind, object, relation, severity FROM promise_guard.promise_breaks;
 ```
+
+On a schema with the four problems described below, it shows:
+
 ```
          kind         |         object          |    relation     | severity
 ----------------------+-------------------------+-----------------+----------
