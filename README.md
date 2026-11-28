@@ -74,11 +74,11 @@ SELECT * FROM promise_guard.check_promises('app');
 
 Reads the system catalogs only. No user data, no locks on your tables, no shared
 library, and no required extension: pg_living_assertions is needed only for
-`watch()`. Safe to run on a busy production database. Measured with
-`bench/scan_cost.sh` on a catalog of 1,000 tables (5,390 `pg_class` rows, 3,004 constraints, 5,000 triggers, 3,155
-indexes): about 10 ms per `promises_kept()` or `check_promises()` call
-(`bench/results.md` has the machine and the method), so running it every minute
-costs little. Time it on your own catalog with the same script.
+`watch()`. Measured with `bench/scan_cost.sh` on a catalog of 1,000 tables
+(5,390 `pg_class` rows, 3,004 constraints, 5,000 triggers, 3,155 indexes): about
+10 ms per `promises_kept()` or `check_promises()` call (`bench/results.md` has
+the machine and the method), so running it every minute costs little. Time it
+on your own catalog with the same script.
 
 It reads the catalog it means to read. Since 0.2.7 every function searches
 `pg_catalog` first: until 0.2.6 the extension's own schema came first, and in an
