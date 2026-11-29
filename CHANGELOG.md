@@ -27,6 +27,8 @@ changes, which matters to whoever filters on `kind`.
   comment set by hand on the extension is replaced too.
 * README: `\d` marks an invalid index; the scan takes no locks on your tables;
   which extensions are skipped; where the first example's output comes from.
+* The cost of a scan in the README and `bench/results.md` is re-measured on
+  PostgreSQL 19.0: about 17 ms per call on the script's catalog of 1,000 tables.
 
 ## 0.2.11 -- 2026-11-25
 
