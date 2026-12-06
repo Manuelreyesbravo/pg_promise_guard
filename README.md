@@ -118,17 +118,18 @@ Declared here rather than hidden in the version number:
 
 ## Tested on
 
-0.2.11 has the objects of 0.2.10, unchanged. Those were tested by the CI on 2026-11-23
-([run 45239200740](https://github.com/Manuelreyesbravo/pg_promise_guard/actions/runs/45239200740))
-on PostgreSQL 11.22, 12.22, 13.23, 14.25, 15.20, 16.16, 17.12, 18.7 and 19.0, the first
-release of 19: `make installcheck` (with pg_living_assertions from PGXN, for `watch()`) and
-`ci/upgrade_check.sh` from every release on PGXN on each, and `make check-suites`
-(`check-pgtemp`, `check-from-010`, `check-audit`) on 18 and 19. All green. The CI in
-`.github/workflows` runs the same on every push and every Monday.
+0.2.12 was tested by the CI on 2026-12-06
+([run 47606669450](https://github.com/Manuelreyesbravo/pg_promise_guard/actions/runs/47606669450))
+on PostgreSQL 11.22, 12.22, 13.23, 14.25, 15.20, 16.16, 17.12, 18.7 and 19.0: `make
+installcheck` (with pg_living_assertions from PGXN, for `watch()`) and `ci/upgrade_check.sh`
+from every release on PGXN on each, and `make check-suites` (`check-pgtemp`,
+`check-from-010`, `check-audit`) on 18 and 19. All green. The CI in `.github/workflows` runs
+the same on every push and every Monday.
 
-Before that, 0.2.10 was measured on 2026-11-12 on local builds of PostgreSQL 11.22 to 18.6
-and 19rc1; `watch()` was also run with pg_living_assertions 0.5.6, the oldest version it
-accepts.
+Before that, 0.2.12 was tested on 2026-11-28 on local builds of PostgreSQL 18.7 and 19.0
+with the same suites, also from the release zip; and 0.2.10 on 2026-11-12 on local builds of
+11.22 to 18.6 and 19rc1, where `watch()` was also run with pg_living_assertions 0.5.6, the
+oldest version it accepts:
 
 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 |
 |:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|

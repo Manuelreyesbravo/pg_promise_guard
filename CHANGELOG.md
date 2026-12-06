@@ -4,7 +4,7 @@ Versions are released on [PGXN](https://pgxn.org/dist/pg_promise_guard/). Each
 upgrade script (`pg_promise_guard--OLD--NEW.sql`) documents, in its own header,
 exactly what changed and why; that is the authoritative per-version record.
 
-## 0.2.12 -- RELEASE-DATE
+## 0.2.12 -- 2026-12-06
 
 **`promises_kept()` can answer differently from 0.2.11 in two of the cases below.** An
 invalid UNIQUE index of a partitioned table now makes it return `false`, where 0.2.11
